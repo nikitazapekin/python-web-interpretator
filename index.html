@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="./pyodide/pyodide.js"></script>
+</head>
+<body>
+    <div id="status">Загрузка...</div>
+    
+    <textarea id="code">print(1)</textarea>
+    <br>
+    <button id="runBtn" onclick="executePython()" disabled>Выполнить</button>
+    
+    <div>
+        <div>Результат:</div>
+        <pre id="output"></pre>
+    </div>
+
+    <script>
+        let pyodideInstance = null;
+        const status = document.getElementById('status');
+        const runBtn = document.getElementById('runBtn');
+        const output = document.getElementById('output');
+
+        async function initPyodide() {
+            try {
+                pyodideInstance = await window.loadPyodide({
+                    indexURL: './pyodide/'
+                });
+                status.textContent = 'Готов';
+                runBtn.disabled = false;
+                console.log('Pyodide loaded:', pyodideInstance);
+            } catch (error) {
+                status.textContent = 'Ошибка загрузки: ' + error;
+                console.error('Load error:', error);
+            }
+        }
+
+        async function executePython() {
+            if (!pyodideInstance) {
+                output.textContent = 'Pyodide не загружен';
+                return;
+            }
+            
+            const code = document.getElementById('code').value;
+            output.textContent = 'Выполнение...';
+            
+            try {
+                const result = await pyodideInstance.runPythonAsync(code);
+                output.textContent = String(result || '');
+            } catch (error) {
+                output.textContent = 'Ошибка: ' + error.message;
+            }
+        }
+
+        initPyodide();
+    </script>
+</body>
+</html>
+ 
